@@ -1,0 +1,2272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arc Community Construction Banner</title>
+
+<style>
+  :root {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+      "Segoe UI", sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: #f5f7fb;
+    color: #14264d;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 32px auto;
+    padding: 0 20px 40px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+  }
+
+  p {
+    margin: 0 0 22px;
+    color: #5d6880;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: #fff;
+    border: 1px solid #dfe5ef;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 28px rgba(20,35,60,.06);
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    margin: 14px 0 6px;
+  }
+
+  input,
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #cbd4e2;
+    border-radius: 9px;
+    font-size: 14px;
+    background: #fff;
+    color: #172a52;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 9px;
+    padding: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  #connectWallet {
+    background: #14264d;
+    color: #fff;
+  }
+
+  #mintBanner {
+    background: #2969ff;
+    color: #fff;
+  }
+
+  #download {
+    background: #172f68;
+    color: #fff;
+  }
+
+  #reset {
+    background: #edf1f6;
+    color: #24324d;
+  }
+
+  .wallet-box {
+    margin-top: 18px;
+    padding: 13px;
+    border: 1px solid #dfe5ef;
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+
+  .wallet-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    color: #68748b;
+    margin-bottom: 5px;
+  }
+
+  .wallet-address {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco,
+      Consolas, monospace;
+    font-size: 12px;
+    color: #14264d;
+    word-break: break-all;
+  }
+
+  .mint-state {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #68748b;
+  }
+
+  .state-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #cbd4e2;
+    flex: 0 0 auto;
+  }
+
+  .state-dot.connected {
+    background: #19a974;
+  }
+
+  .state-dot.minted {
+    background: #2969ff;
+  }
+
+  .state-dot.error {
+    background: #d33b3b;
+  }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #dfe4ec;
+  }
+
+  .hint {
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 14px;
+    color: #6a7486;
+  }
+
+  .status {
+    font-size: 12px;
+    line-height: 1.45;
+    margin-top: 10px;
+    min-height: 18px;
+    color: #68748b;
+  }
+
+  .status.success {
+    color: #16835a;
+  }
+
+  .status.error {
+    color: #c43838;
+  }
+
+  .status.info {
+    color: #315fc7;
+  }
+
+  .mint-result {
+    margin-top: 12px;
+    padding: 11px;
+    border-radius: 9px;
+    background: #f1f5ff;
+    border: 1px solid #d8e2ff;
+    font-size: 11px;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .mint-result.visible {
+    display: block;
+  }
+
+  .mint-result a {
+    color: #2969ff;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  @media(max-width:850px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+  <h1>Arc Community Construction Banner</h1>
+
+  <p>
+    Customize your community banner, connect your wallet,
+    mint it as an NFT on Arc Testnet, then download your
+    1500 × 500 X/Twitter banner.
+  </p>
+
+  <div class="grid">
+
+    <section class="panel">
+
+      <label for="name">NAME</label>
+      <input
+        id="name"
+        value="YOUR NAME"
+        autocomplete="off"
+      >
+
+      <label for="username">USERNAME</label>
+      <input
+        id="username"
+        value="@YOUR_USERNAME"
+        autocomplete="off"
+      >
+
+      <label for="location">LOCATION</label>
+      <input
+        id="location"
+        value="YOUR CITY"
+        autocomplete="off"
+      >
+
+      <label for="chapter">CHAPTER</label>
+      <input
+        id="chapter"
+        value="YOUR CHAPTER"
+        autocomplete="off"
+      >
+
+      <label for="country">FLAG</label>
+
+      <select id="country">
+        <option value="">Choose a flag</option>
+      </select>
+
+      <button id="connectWallet">
+        CONNECT WALLET
+      </button>
+
+      <button id="mintBanner" disabled>
+        MINT COMMUNITY BANNER
+      </button>
+
+      <button id="download" disabled>
+        DOWNLOAD 1500 × 500 PNG
+      </button>
+
+      <button id="reset">
+        RESET
+      </button>
+
+      <div class="wallet-box">
+
+        <div class="wallet-title">
+          WALLET
+        </div>
+
+        <div
+          class="wallet-address"
+          id="walletAddress">
+          Not connected
+        </div>
+
+        <div class="mint-state">
+
+          <span
+            class="state-dot"
+            id="stateDot">
+          </span>
+
+          <span id="mintState">
+            Wallet not connected
+          </span>
+
+        </div>
+
+      </div>
+
+      <div
+        class="mint-result"
+        id="mintResult">
+      </div>
+
+      <div
+        class="status"
+        id="status">
+      </div>
+
+      <div class="hint">
+        Minting creates a real ERC-721 NFT on Arc Testnet.
+        Your banner image and metadata are stored on IPFS.
+        The mint transaction requires your wallet confirmation
+        and uses Arc Testnet USDC for gas.
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <canvas
+        id="canvas"
+        width="1500"
+        height="500">
+      </canvas>
+
+    </section>
+
+  </div>
+</div>
+
+<script type="module">
+
+import {
+  createPublicClient,
+  createWalletClient,
+  custom,
+  http,
+  defineChain,
+  parseAbi,
+  decodeEventLog
+} from 'viem';
+
+
+/* =========================================================
+   ARC TESTNET
+========================================================= */
+
+const arcTestnet =
+  defineChain({
+    id: 5042002,
+
+    name: 'Arc Testnet',
+
+    nativeCurrency: {
+      name: 'USDC',
+      symbol: 'USDC',
+      decimals: 18
+    },
+
+    rpcUrls: {
+      default: {
+        http: [
+          'https://rpc.testnet.arc.network'
+        ]
+      }
+    },
+
+    blockExplorers: {
+      default: {
+        name: 'Arcscan',
+        url: 'https://testnet.arcscan.app'
+      }
+    }
+  });
+
+
+/* =========================================================
+   CONTRACT
+========================================================= */
+
+const CONTRACT_ADDRESS =
+  '0x3ade95740f910e677be77bf2ea8f60c57a4c0adb';
+
+
+const CONTRACT_ABI =
+  parseAbi([
+    'function mint(string metadataURI) external returns (uint256)',
+    'function totalMinted() external view returns (uint256)',
+    'function ownerOf(uint256 tokenId) external view returns (address)',
+    'function tokenURI(uint256 tokenId) external view returns (string)',
+    'event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)'
+  ]);
+
+
+/* =========================================================
+   CANVAS
+========================================================= */
+
+const canvas =
+  document.getElementById('canvas');
+
+const ctx =
+  canvas.getContext('2d');
+
+const img =
+  new Image();
+
+img.src =
+  'assets/banner-base.png';
+
+
+/* =========================================================
+   DEFAULTS
+========================================================= */
+
+const defaults = {
+
+  name:
+    'YOUR NAME',
+
+  username:
+    '@YOUR_USERNAME',
+
+  location:
+    'YOUR CITY',
+
+  chapter:
+    'YOUR CHAPTER'
+
+};
+
+const fields = [
+  'name',
+  'username',
+  'location',
+  'chapter'
+];
+
+
+/* =========================================================
+   COUNTRIES
+========================================================= */
+
+const countries = [
+
+["AF","Afghanistan"],
+["AL","Albania"],
+["DZ","Algeria"],
+["AD","Andorra"],
+["AO","Angola"],
+["AG","Antigua and Barbuda"],
+["AR","Argentina"],
+["AM","Armenia"],
+["AU","Australia"],
+["AT","Austria"],
+["AZ","Azerbaijan"],
+
+["BS","Bahamas"],
+["BH","Bahrain"],
+["BD","Bangladesh"],
+["BB","Barbados"],
+["BY","Belarus"],
+["BE","Belgium"],
+["BZ","Belize"],
+["BJ","Benin"],
+["BT","Bhutan"],
+["BO","Bolivia"],
+["BA","Bosnia and Herzegovina"],
+["BW","Botswana"],
+["BR","Brazil"],
+["BN","Brunei"],
+["BG","Bulgaria"],
+["BF","Burkina Faso"],
+["BI","Burundi"],
+
+["CV","Cabo Verde"],
+["KH","Cambodia"],
+["CM","Cameroon"],
+["CA","Canada"],
+["CF","Central African Republic"],
+["TD","Chad"],
+["CL","Chile"],
+["CN","China"],
+["CO","Colombia"],
+["KM","Comoros"],
+["CG","Congo"],
+["CD","Congo, Democratic Republic"],
+["CR","Costa Rica"],
+["CI","Côte d'Ivoire"],
+["HR","Croatia"],
+["CU","Cuba"],
+["CY","Cyprus"],
+["CZ","Czechia"],
+
+["DK","Denmark"],
+["DJ","Djibouti"],
+["DM","Dominica"],
+["DO","Dominican Republic"],
+
+["EC","Ecuador"],
+["EG","Egypt"],
+["SV","El Salvador"],
+["GQ","Equatorial Guinea"],
+["ER","Eritrea"],
+["EE","Estonia"],
+["SZ","Eswatini"],
+["ET","Ethiopia"],
+
+["FJ","Fiji"],
+["FI","Finland"],
+["FR","France"],
+
+["GA","Gabon"],
+["GM","Gambia"],
+["GE","Georgia"],
+["DE","Germany"],
+["GH","Ghana"],
+["GR","Greece"],
+["GD","Grenada"],
+["GT","Guatemala"],
+["GN","Guinea"],
+["GW","Guinea-Bissau"],
+["GY","Guyana"],
+
+["HT","Haiti"],
+["HN","Honduras"],
+["HU","Hungary"],
+
+["IS","Iceland"],
+["IN","India"],
+["ID","Indonesia"],
+["IR","Iran"],
+["IQ","Iraq"],
+["IE","Ireland"],
+["IL","Israel"],
+["IT","Italy"],
+
+["JM","Jamaica"],
+["JP","Japan"],
+["JO","Jordan"],
+
+["KZ","Kazakhstan"],
+["KE","Kenya"],
+["KI","Kiribati"],
+["KP","North Korea"],
+["KR","South Korea"],
+["KW","Kuwait"],
+["KG","Kyrgyzstan"],
+
+["LA","Laos"],
+["LV","Latvia"],
+["LB","Lebanon"],
+["LS","Lesotho"],
+["LR","Liberia"],
+["LY","Libya"],
+["LI","Liechtenstein"],
+["LT","Lithuania"],
+["LU","Luxembourg"],
+
+["MG","Madagascar"],
+["MW","Malawi"],
+["MY","Malaysia"],
+["MV","Maldives"],
+["ML","Mali"],
+["MT","Malta"],
+["MH","Marshall Islands"],
+["MR","Mauritania"],
+["MU","Mauritius"],
+["MX","Mexico"],
+["FM","Micronesia"],
+["MD","Moldova"],
+["MC","Monaco"],
+["MN","Mongolia"],
+["ME","Montenegro"],
+["MA","Morocco"],
+["MZ","Mozambique"],
+["MM","Myanmar"],
+
+["NA","Namibia"],
+["NR","Nauru"],
+["NP","Nepal"],
+["NL","Netherlands"],
+["NZ","New Zealand"],
+["NI","Nicaragua"],
+["NE","Niger"],
+["NG","Nigeria"],
+["MK","North Macedonia"],
+["NO","Norway"],
+
+["OM","Oman"],
+
+["PK","Pakistan"],
+["PW","Palau"],
+["PA","Panama"],
+["PG","Papua New Guinea"],
+["PY","Paraguay"],
+["PE","Peru"],
+["PH","Philippines"],
+["PL","Poland"],
+["PT","Portugal"],
+
+["QA","Qatar"],
+
+["RO","Romania"],
+["RU","Russia"],
+["RW","Rwanda"],
+
+["KN","Saint Kitts and Nevis"],
+["LC","Saint Lucia"],
+["VC","Saint Vincent and the Grenadines"],
+["WS","Samoa"],
+["SM","San Marino"],
+["ST","Sao Tome and Principe"],
+["SA","Saudi Arabia"],
+["SN","Senegal"],
+["RS","Serbia"],
+["SC","Seychelles"],
+["SL","Sierra Leone"],
+["SG","Singapore"],
+["SK","Slovakia"],
+["SI","Slovenia"],
+["SB","Solomon Islands"],
+["SO","Somalia"],
+["ZA","South Africa"],
+["SS","South Sudan"],
+["ES","Spain"],
+["LK","Sri Lanka"],
+["SD","Sudan"],
+["SR","Suriname"],
+["SE","Sweden"],
+["CH","Switzerland"],
+["SY","Syria"],
+
+["TW","Taiwan"],
+["TJ","Tajikistan"],
+["TZ","Tanzania"],
+["TH","Thailand"],
+["TL","Timor-Leste"],
+["TG","Togo"],
+["TO","Tonga"],
+["TT","Trinidad and Tobago"],
+["TN","Tunisia"],
+["TR","Türkiye"],
+["TM","Turkmenistan"],
+["TV","Tuvalu"],
+
+["UG","Uganda"],
+["UA","Ukraine"],
+["AE","United Arab Emirates"],
+["GB","United Kingdom"],
+["US","United States"],
+["UY","Uruguay"],
+["UZ","Uzbekistan"],
+
+["VU","Vanuatu"],
+["VA","Vatican City"],
+["VE","Venezuela"],
+["VN","Vietnam"],
+
+["YE","Yemen"],
+["ZM","Zambia"],
+["ZW","Zimbabwe"]
+
+];
+
+const country =
+  document.getElementById('country');
+
+countries.forEach(
+  ([code, name]) => {
+
+    const option =
+      document.createElement('option');
+
+    option.value =
+      code.toLowerCase();
+
+    option.textContent =
+      name;
+
+    country.appendChild(option);
+
+  }
+);
+
+
+/* =========================================================
+   FLAG
+========================================================= */
+
+let flagImage =
+  null;
+
+let flagImageCode =
+  '';
+
+
+function loadFlag(code) {
+
+  if (!code) {
+
+    flagImage =
+      null;
+
+    flagImageCode =
+      '';
+
+    draw();
+
+    return;
+  }
+
+  const image =
+    new Image();
+
+  image.crossOrigin =
+    'anonymous';
+
+  image.onload = () => {
+
+    flagImage =
+      image;
+
+    flagImageCode =
+      code;
+
+    draw();
+
+  };
+
+  image.onerror = () => {
+
+    flagImage =
+      null;
+
+    flagImageCode =
+      '';
+
+    draw();
+
+  };
+
+  image.src =
+    `https://flagcdn.com/w40/${code}.png`;
+
+}
+
+
+/* =========================================================
+   TEXT FIT
+========================================================= */
+
+function fitText(
+  text,
+  maxWidth,
+  startSize = 18,
+  minSize = 11
+) {
+
+  let size =
+    startSize;
+
+  while (size > minSize) {
+
+    ctx.font =
+      `700 ${size}px Inter, "Segoe UI", sans-serif`;
+
+    if (
+      ctx.measureText(text).width <= maxWidth
+    ) {
+
+      return {
+        text,
+        size
+      };
+
+    }
+
+    size--;
+
+  }
+
+  let result =
+    text;
+
+  ctx.font =
+    `700 ${minSize}px Inter, "Segoe UI", sans-serif`;
+
+  while (
+    result.length > 3 &&
+    ctx.measureText(result + '…').width > maxWidth
+  ) {
+
+    result =
+      result.slice(0, -1);
+
+  }
+
+  return {
+    text:
+      result + '…',
+
+    size:
+      minSize
+  };
+
+}
+
+
+/* =========================================================
+   DRAW TEXT
+========================================================= */
+
+function drawText(
+  text,
+  x,
+  y,
+  maxWidth
+) {
+
+  const fitted =
+    fitText(
+      text,
+      maxWidth
+    );
+
+  ctx.save();
+
+  ctx.font =
+    `700 ${fitted.size}px Inter, "Segoe UI", sans-serif`;
+
+  ctx.fillStyle =
+    '#14264d';
+
+  ctx.textAlign =
+    'left';
+
+  ctx.textBaseline =
+    'middle';
+
+  ctx.fillText(
+    fitted.text,
+    x,
+    y
+  );
+
+  ctx.restore();
+
+}
+
+
+/* =========================================================
+   RESTORE TEXT BACKGROUND
+========================================================= */
+
+function restoreTextBackground(
+  x,
+  y,
+  width,
+  height
+) {
+
+  ctx.save();
+
+  ctx.globalCompositeOperation =
+    'source-over';
+
+  ctx.fillStyle =
+    'rgba(255,255,255,0.72)';
+
+  ctx.fillRect(
+    x,
+    y,
+    width,
+    height
+  );
+
+  ctx.restore();
+
+}
+
+
+/* =========================================================
+   DRAW
+========================================================= */
+
+function draw() {
+
+  ctx.clearRect(
+    0,
+    0,
+    1500,
+    500
+  );
+
+  ctx.drawImage(
+    img,
+    0,
+    0,
+    1500,
+    500
+  );
+
+
+  const name =
+    document
+      .getElementById('name')
+      .value
+      .trim() ||
+    defaults.name;
+
+
+  const username =
+    document
+      .getElementById('username')
+      .value
+      .trim() ||
+    defaults.username;
+
+
+  const location =
+    document
+      .getElementById('location')
+      .value
+      .trim() ||
+    defaults.location;
+
+
+  const chapter =
+    document
+      .getElementById('chapter')
+      .value
+      .trim() ||
+    defaults.chapter;
+
+
+  restoreTextBackground(
+    980,
+    344,
+    120,
+    27
+  );
+
+
+  restoreTextBackground(
+    980,
+    411,
+    120,
+    27
+  );
+
+
+  drawText(
+    name,
+    970,
+    357,
+    140
+  );
+
+
+  drawText(
+    username,
+    1190,
+    357,
+    137
+  );
+
+
+  drawText(
+    location,
+    970,
+    424,
+    140
+  );
+
+
+  drawText(
+    chapter,
+    1190,
+    424,
+    105
+  );
+
+
+  if (
+    flagImage &&
+    flagImageCode === country.value
+  ) {
+
+    ctx.save();
+
+    ctx.drawImage(
+      flagImage,
+      1300,
+      414,
+      30,
+      20
+    );
+
+    ctx.restore();
+
+  }
+
+}
+
+
+/* =========================================================
+   WALLET STATE
+========================================================= */
+
+let walletAddress =
+  null;
+
+let minted =
+  false;
+
+let lastTokenId =
+  null;
+
+let lastTransactionHash =
+  null;
+
+
+/* =========================================================
+   UI ELEMENTS
+========================================================= */
+
+const connectWalletButton =
+  document.getElementById(
+    'connectWallet'
+  );
+
+const mintBannerButton =
+  document.getElementById(
+    'mintBanner'
+  );
+
+const downloadButton =
+  document.getElementById(
+    'download'
+  );
+
+const walletAddressElement =
+  document.getElementById(
+    'walletAddress'
+  );
+
+const mintStateElement =
+  document.getElementById(
+    'mintState'
+  );
+
+const stateDot =
+  document.getElementById(
+    'stateDot'
+  );
+
+const statusElement =
+  document.getElementById(
+    'status'
+  );
+
+const mintResult =
+  document.getElementById(
+    'mintResult'
+  );
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+function setStatus(
+  message,
+  type = ''
+) {
+
+  statusElement.textContent =
+    message;
+
+  statusElement.className =
+    `status ${type}`;
+
+}
+
+
+/* =========================================================
+   ADDRESS
+========================================================= */
+
+function shortenAddress(
+  address
+) {
+
+  if (!address) {
+    return 'Not connected';
+  }
+
+  return (
+    address.slice(0, 6) +
+    '...' +
+    address.slice(-4)
+  );
+
+}
+
+
+/* =========================================================
+   WALLET UI
+========================================================= */
+
+function updateWalletUI() {
+
+  if (!walletAddress) {
+
+    walletAddressElement.textContent =
+      'Not connected';
+
+    mintStateElement.textContent =
+      'Wallet not connected';
+
+    stateDot.className =
+      'state-dot';
+
+    mintBannerButton.disabled =
+      true;
+
+    downloadButton.disabled =
+      true;
+
+    connectWalletButton.textContent =
+      'CONNECT WALLET';
+
+    return;
+
+  }
+
+
+  walletAddressElement.textContent =
+    shortenAddress(
+      walletAddress
+    );
+
+  connectWalletButton.textContent =
+    'WALLET CONNECTED';
+
+
+  if (minted) {
+
+    mintStateElement.textContent =
+      'Banner minted successfully';
+
+    stateDot.className =
+      'state-dot minted';
+
+    mintBannerButton.disabled =
+      true;
+
+    downloadButton.disabled =
+      false;
+
+  } else {
+
+    mintStateElement.textContent =
+      'Ready to mint';
+
+    stateDot.className =
+      'state-dot connected';
+
+    mintBannerButton.disabled =
+      false;
+
+    downloadButton.disabled =
+      true;
+
+  }
+
+}
+
+
+/* =========================================================
+   ENSURE ARC TESTNET
+========================================================= */
+
+async function ensureArcTestnet() {
+
+  const currentChain =
+    await window.ethereum.request({
+      method:
+        'eth_chainId'
+    });
+
+
+  const targetChainId =
+    '0x4cef52';
+
+
+  if (
+    currentChain.toLowerCase() ===
+    targetChainId
+  ) {
+
+    return;
+
+  }
+
+
+  try {
+
+    await window.ethereum.request({
+
+      method:
+        'wallet_switchEthereumChain',
+
+      params: [
+        {
+          chainId:
+            targetChainId
+        }
+      ]
+
+    });
+
+  }
+
+  catch (error) {
+
+    if (
+      error.code !==
+      4902
+    ) {
+
+      throw error;
+
+    }
+
+
+    await window.ethereum.request({
+
+      method:
+        'wallet_addEthereumChain',
+
+      params: [
+
+        {
+          chainId:
+            targetChainId,
+
+          chainName:
+            'Arc Testnet',
+
+          nativeCurrency: {
+            name:
+              'USDC',
+
+            symbol:
+              'USDC',
+
+            decimals:
+              18
+          },
+
+          rpcUrls: [
+            'https://rpc.testnet.arc.network'
+          ],
+
+          blockExplorerUrls: [
+            'https://testnet.arcscan.app'
+          ]
+
+        }
+
+      ]
+
+    });
+
+  }
+
+}
+
+
+/* =========================================================
+   CONNECT WALLET
+========================================================= */
+
+async function connectWallet() {
+
+  if (
+    typeof window.ethereum ===
+    'undefined'
+  ) {
+
+    setStatus(
+      'No EVM wallet detected. Please install MetaMask or another compatible wallet.',
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  try {
+
+    connectWalletButton.disabled =
+      true;
+
+    connectWalletButton.textContent =
+      'CONNECTING...';
+
+    setStatus(
+      'Connecting wallet...',
+      'info'
+    );
+
+
+    const accounts =
+      await window.ethereum.request({
+        method:
+          'eth_requestAccounts'
+      });
+
+
+    if (
+      !accounts ||
+      !accounts.length
+    ) {
+
+      throw new Error(
+        'No wallet account was returned.'
+      );
+
+    }
+
+
+    walletAddress =
+      accounts[0];
+
+
+    await ensureArcTestnet();
+
+
+    minted =
+      false;
+
+    lastTokenId =
+      null;
+
+    lastTransactionHash =
+      null;
+
+
+    updateWalletUI();
+
+    setStatus(
+      'Wallet connected to Arc Testnet.',
+      'success'
+    );
+
+  }
+
+  catch (error) {
+
+    walletAddress =
+      null;
+
+    updateWalletUI();
+
+    setStatus(
+      error?.message ||
+      'Wallet connection failed.',
+      'error'
+    );
+
+  }
+
+  finally {
+
+    connectWalletButton.disabled =
+      false;
+
+  }
+
+}
+
+
+/* =========================================================
+   CREATE BANNER FILE
+========================================================= */
+
+async function createBannerFile() {
+
+  draw();
+
+
+  const blob =
+    await new Promise(
+      resolve =>
+        canvas.toBlob(
+          resolve,
+          'image/png'
+        )
+    );
+
+
+  if (!blob) {
+
+    throw new Error(
+      'Could not create PNG from banner.'
+    );
+
+  }
+
+
+  return new File(
+    [
+      blob
+    ],
+
+    'community-banner.png',
+
+    {
+      type:
+        'image/png'
+    }
+  );
+
+}
+
+
+/* =========================================================
+   UPLOAD TO PINATA
+========================================================= */
+
+async function uploadBanner() {
+
+  const file =
+    await createBannerFile();
+
+
+  const formData =
+    new FormData();
+
+
+  formData.append(
+    'file',
+    file
+  );
+
+
+  formData.append(
+    'name',
+    'Community Banner'
+  );
+
+
+  formData.append(
+    'username',
+    document
+      .getElementById('username')
+      .value
+      .trim()
+  );
+
+
+  formData.append(
+    'location',
+    document
+      .getElementById('location')
+      .value
+      .trim()
+  );
+
+
+  formData.append(
+    'chapter',
+    document
+      .getElementById('chapter')
+      .value
+      .trim()
+  );
+
+
+  formData.append(
+    'country',
+    country.value
+  );
+
+
+  const response =
+    await fetch(
+      '/api/upload',
+      {
+        method:
+          'POST',
+
+        body:
+          formData
+      }
+    );
+
+
+  const result =
+    await response.json();
+
+
+  if (
+    !response.ok ||
+    !result.success
+  ) {
+
+    throw new Error(
+      result.error ||
+      'IPFS upload failed.'
+    );
+
+  }
+
+
+  if (
+    !result.metadataUri
+  ) {
+
+    throw new Error(
+      'Metadata URI was not returned by the upload service.'
+    );
+
+  }
+
+
+  return result;
+
+}
+
+
+/* =========================================================
+   MINT NFT
+========================================================= */
+
+async function mintBanner() {
+
+  if (!walletAddress) {
+
+    setStatus(
+      'Connect your wallet first.',
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  if (
+    typeof window.ethereum ===
+    'undefined'
+  ) {
+
+    setStatus(
+      'No EVM wallet detected.',
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  try {
+
+    mintBannerButton.disabled =
+      true;
+
+    downloadButton.disabled =
+      true;
+
+    mintStateElement.textContent =
+      'Preparing banner...';
+
+    stateDot.className =
+      'state-dot connected';
+
+
+    await ensureArcTestnet();
+
+
+    /*
+     * STEP 1
+     * Upload banner and metadata to IPFS.
+     */
+
+    setStatus(
+      'Uploading your banner and metadata to IPFS...',
+      'info'
+    );
+
+
+    const uploadResult =
+      await uploadBanner();
+
+
+    /*
+     * STEP 2
+     * Create wallet client.
+     */
+
+    const walletClient =
+      createWalletClient({
+
+        account:
+          walletAddress,
+
+        chain:
+          arcTestnet,
+
+        transport:
+          custom(
+            window.ethereum
+          )
+
+      });
+
+
+    /*
+     * STEP 3
+     * Create public client.
+     */
+
+    const publicClient =
+      createPublicClient({
+
+        chain:
+          arcTestnet,
+
+        transport:
+          http(
+            'https://rpc.testnet.arc.network'
+          )
+
+      });
+
+
+    /*
+     * STEP 4
+     * Send real mint transaction.
+     */
+
+    mintStateElement.textContent =
+      'Waiting for wallet confirmation...';
+
+
+    setStatus(
+      'Your banner is uploaded. Confirm the mint transaction in your wallet.',
+      'info'
+    );
+
+
+    const hash =
+      await walletClient.writeContract({
+
+        address:
+          CONTRACT_ADDRESS,
+
+        abi:
+          CONTRACT_ABI,
+
+        functionName:
+          'mint',
+
+        args: [
+          uploadResult.metadataUri
+        ],
+
+        account:
+          walletAddress,
+
+        chain:
+          arcTestnet
+
+      });
+
+
+    lastTransactionHash =
+      hash;
+
+
+    /*
+     * STEP 5
+     * Wait for blockchain confirmation.
+     */
+
+    mintStateElement.textContent =
+      'Waiting for Arc Testnet confirmation...';
+
+
+    setStatus(
+      'Transaction submitted. Waiting for confirmation...',
+      'info'
+    );
+
+
+    const receipt =
+      await publicClient.waitForTransactionReceipt({
+        hash
+      });
+
+
+    if (
+      receipt.status !==
+      'success'
+    ) {
+
+      throw new Error(
+        'Mint transaction failed.'
+      );
+
+    }
+
+
+    /*
+     * STEP 6
+     * Find token ID from Transfer event.
+     */
+
+    let tokenId =
+      null;
+
+
+    for (
+      const log of receipt.logs
+    ) {
+
+      try {
+
+        const decoded =
+          decodeEventLog({
+
+            abi:
+              CONTRACT_ABI,
+
+            data:
+              log.data,
+
+            topics:
+              log.topics
+
+          });
+
+
+        if (
+          decoded.eventName ===
+          'Transfer'
+        ) {
+
+          tokenId =
+            decoded.args.tokenId;
+
+          break;
+
+        }
+
+      }
+
+      catch {
+        continue;
+      }
+
+    }
+
+
+    lastTokenId =
+      tokenId !== null
+        ? tokenId.toString()
+        : null;
+
+
+    minted =
+      true;
+
+
+    /*
+     * STEP 7
+     * Show result.
+     */
+
+    mintStateElement.textContent =
+      lastTokenId !== null
+        ? `Banner #${lastTokenId} minted`
+        : 'Banner minted successfully';
+
+
+    stateDot.className =
+      'state-dot minted';
+
+
+    mintResult.innerHTML = `
+
+      <strong>NFT minted successfully</strong><br>
+
+      ${lastTokenId !== null
+        ? `Token ID: #${lastTokenId}<br>`
+        : ''
+      }
+
+      Transaction:
+      <a
+        href="https://testnet.arcscan.app/tx/${hash}"
+        target="_blank"
+        rel="noopener noreferrer">
+        View on Arcscan
+      </a>
+
+      <br>
+
+      Contract:
+      <a
+        href="https://testnet.arcscan.app/address/${CONTRACT_ADDRESS}"
+        target="_blank"
+        rel="noopener noreferrer">
+        View contract
+      </a>
+
+    `;
+
+
+    mintResult.classList.add(
+      'visible'
+    );
+
+
+    setStatus(
+      'Your Community Banner NFT has been minted successfully on Arc Testnet.',
+      'success'
+    );
+
+
+    downloadButton.disabled =
+      false;
+
+
+  }
+
+  catch (error) {
+
+    minted =
+      false;
+
+    lastTokenId =
+      null;
+
+    mintStateElement.textContent =
+      'Mint not completed';
+
+    stateDot.className =
+      'state-dot error';
+
+
+    if (
+      error &&
+      error.code ===
+      4001
+    ) {
+
+      setStatus(
+        'The transaction was rejected in your wallet.',
+        'error'
+      );
+
+    }
+
+    else {
+
+      setStatus(
+        error?.shortMessage ||
+        error?.message ||
+        'Mint failed.',
+        'error'
+      );
+
+    }
+
+  }
+
+  finally {
+
+    mintBannerButton.disabled =
+      !walletAddress ||
+      minted;
+
+  }
+
+}
+
+
+/* =========================================================
+   DOWNLOAD
+========================================================= */
+
+function downloadBanner() {
+
+  if (!minted) {
+
+    setStatus(
+      'Mint the banner before downloading it.',
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  draw();
+
+
+  const link =
+    document.createElement(
+      'a'
+    );
+
+
+  link.download =
+    'community-banner-1500x500.png';
+
+
+  link.href =
+    canvas.toDataURL(
+      'image/png'
+    );
+
+
+  document.body.appendChild(
+    link
+  );
+
+  link.click();
+
+  link.remove();
+
+
+  setStatus(
+    'PNG downloaded successfully.',
+    'success'
+  );
+
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+function resetAll() {
+
+  fields.forEach(
+    id => {
+
+      document
+        .getElementById(id)
+        .value =
+        defaults[id];
+
+    }
+  );
+
+
+  country.value =
+    '';
+
+
+  flagImage =
+    null;
+
+  flagImageCode =
+    '';
+
+
+  minted =
+    false;
+
+  lastTokenId =
+    null;
+
+  lastTransactionHash =
+    null;
+
+
+  mintResult.innerHTML =
+    '';
+
+  mintResult.classList.remove(
+    'visible'
+  );
+
+
+  setStatus(
+    '',
+    ''
+  );
+
+
+  draw();
+
+  updateWalletUI();
+
+}
+
+
+/* =========================================================
+   INPUT EVENTS
+========================================================= */
+
+fields.forEach(
+  id => {
+
+    document
+      .getElementById(id)
+      .addEventListener(
+        'input',
+        () => {
+
+          /*
+           * Changing the banner after minting
+           * starts a new customization.
+           */
+
+          if (minted) {
+
+            minted =
+              false;
+
+            lastTokenId =
+              null;
+
+            lastTransactionHash =
+              null;
+
+            mintResult.innerHTML =
+              '';
+
+            mintResult.classList.remove(
+              'visible'
+            );
+
+          }
+
+
+          draw();
+
+          updateWalletUI();
+
+        }
+      );
+
+  }
+);
+
+
+/* =========================================================
+   COUNTRY
+========================================================= */
+
+country.addEventListener(
+  'change',
+  () => {
+
+    minted =
+      false;
+
+    lastTokenId =
+      null;
+
+    lastTransactionHash =
+      null;
+
+    mintResult.innerHTML =
+      '';
+
+    mintResult.classList.remove(
+      'visible'
+    );
+
+    loadFlag(
+      country.value
+    );
+
+    updateWalletUI();
+
+  }
+);
+
+
+/* =========================================================
+   BUTTON EVENTS
+========================================================= */
+
+connectWalletButton.addEventListener(
+  'click',
+  connectWallet
+);
+
+
+mintBannerButton.addEventListener(
+  'click',
+  mintBanner
+);
+
+
+downloadButton.addEventListener(
+  'click',
+  downloadBanner
+);
+
+
+document
+  .getElementById('reset')
+  .addEventListener(
+    'click',
+    resetAll
+);
+
+
+/* =========================================================
+   WALLET ACCOUNT CHANGE
+========================================================= */
+
+if (
+  typeof window.ethereum !==
+  'undefined'
+) {
+
+  window.ethereum.on(
+    'accountsChanged',
+    accounts => {
+
+      if (
+        !accounts ||
+        !accounts.length
+      ) {
+
+        walletAddress =
+          null;
+
+        minted =
+          false;
+
+        lastTokenId =
+          null;
+
+        lastTransactionHash =
+          null;
+
+        updateWalletUI();
+
+        setStatus(
+          'Wallet disconnected.',
+          'info'
+        );
+
+        return;
+
+      }
+
+
+      walletAddress =
+        accounts[0];
+
+      minted =
+        false;
+
+      lastTokenId =
+        null;
+
+      lastTransactionHash =
+        null;
+
+
+      updateWalletUI();
+
+      setStatus(
+        'Wallet account changed. Please mint the banner again.',
+        'info'
+      );
+
+    }
+  );
+
+
+  window.ethereum.on(
+    'chainChanged',
+    () => {
+
+      minted =
+        false;
+
+      lastTokenId =
+        null;
+
+      lastTransactionHash =
+        null;
+
+      updateWalletUI();
+
+      setStatus(
+        'Network changed. Please make sure Arc Testnet is selected.',
+        'info'
+      );
+
+    }
+  );
+
+}
+
+
+/* =========================================================
+   IMAGE LOAD
+========================================================= */
+
+img.onload =
+  () => {
+
+    draw();
+
+  };
+
+
+img.onerror =
+  () => {
+
+    setStatus(
+      'Banner image could not be loaded. Check assets/banner-base.png.',
+      'error'
+    );
+
+  };
+
+
+/* =========================================================
+   INITIAL STATE
+========================================================= */
+
+updateWalletUI();
+
+</script>
+
+</body>
+</html>
