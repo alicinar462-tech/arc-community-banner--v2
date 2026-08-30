@@ -206,6 +206,7 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 
 const img = new Image();
+
 img.src = 'assets/banner-base.png';
 
 
@@ -454,7 +455,6 @@ const countries = [
 
 ];
 
-
 const country =
   document.getElementById('country');
 
@@ -557,16 +557,6 @@ function fitText(
    FLAG IMAGE
 ========================================================= */
 
-/*
-  We do NOT use Unicode emoji here.
-
-  Unicode flags can appear as blue/black blocks depending
-  on the operating system and browser.
-
-  Instead, the selected country's actual flag image is
-  loaded from FlagCDN.
-*/
-
 let flagImage = null;
 let flagImageCode = '';
 
@@ -663,22 +653,22 @@ function drawCardValue(
 
 
 /* =========================================================
-   RESTORE ONLY THE TEXT AREAS
+   CLEAN ONLY USERNAME / CHAPTER BACKGROUND
 ========================================================= */
 
 /*
   IMPORTANT:
 
-  We never paint a flat white rectangle.
+  Only USERNAME and CHAPTER are cleaned here.
 
-  We copy a clean background strip from inside the SAME
-  card and stretch it over the old placeholder text.
+  The source pixels come from the far-right side
+  of the SAME card where there is no text.
 
-  This preserves the card's original background and
-  prevents the white blocks that appeared before.
+  This prevents the previous problem where the
+  old text/background was copied back into the area.
 */
 
-function restoreTextArea(
+function cleanValueArea(
   sourceX,
   sourceY,
   targetX,
@@ -689,10 +679,12 @@ function restoreTextArea(
 
   ctx.drawImage(
     canvas,
+
     sourceX,
     sourceY,
-    30,
+    5,
     height,
+
     targetX,
     targetY,
     width,
@@ -709,7 +701,8 @@ function restoreTextArea(
 function draw() {
 
   /*
-    Always begin with the untouched original banner.
+    Start from the original banner every time.
+    Nothing accumulates between redraws.
   */
 
   ctx.clearRect(
@@ -761,33 +754,12 @@ function draw() {
   };
 
 
-  /*
-    =======================================================
-    REMOVE ORIGINAL VALUE TEXT
-    =======================================================
+  /* =====================================================
+     USERNAME ONLY
+  ===================================================== */
 
-    We only cover the text portions.
-
-    Icons and labels remain completely untouched.
-  */
-
-
-  /* NAME */
-
-  restoreTextArea(
-    1090,
-    341,
-    965,
-    341,
-    150,
-    45
-  );
-
-
-  /* USERNAME */
-
-  restoreTextArea(
-    1300,
+  cleanValueArea(
+    1340,
     341,
     1172,
     341,
@@ -796,22 +768,12 @@ function draw() {
   );
 
 
-  /* LOCATION */
+  /* =====================================================
+     CHAPTER ONLY
+  ===================================================== */
 
-  restoreTextArea(
-    1090,
-    408,
-    965,
-    408,
-    150,
-    45
-  );
-
-
-  /* CHAPTER */
-
-  restoreTextArea(
-    1300,
+  cleanValueArea(
+    1340,
     408,
     1172,
     408,
@@ -820,19 +782,9 @@ function draw() {
   );
 
 
-  /*
-    =======================================================
-    USER VALUES
-    =======================================================
-  */
-
-
-  /*
-    NAME
-
-    Kept close to the NAME label while remaining centered
-    vertically inside the card.
-  */
+  /* =====================================================
+     NAME
+  ===================================================== */
 
   drawCardValue(
     values.name,
@@ -842,11 +794,9 @@ function draw() {
   );
 
 
-  /*
-    USERNAME
-
-    Moved slightly right so it does not touch the @ icon.
-  */
+  /* =====================================================
+     USERNAME
+  ===================================================== */
 
   drawCardValue(
     values.username,
@@ -856,9 +806,9 @@ function draw() {
   );
 
 
-  /*
-    LOCATION
-  */
+  /* =====================================================
+     LOCATION
+  ===================================================== */
 
   drawCardValue(
     values.location,
@@ -868,14 +818,9 @@ function draw() {
   );
 
 
-  /*
-    CHAPTER
-
-    Moved slightly right.
-
-    Space is intentionally reserved on the right for
-    the selected country flag.
-  */
+  /* =====================================================
+     CHAPTER
+  ===================================================== */
 
   drawCardValue(
     values.chapter,
@@ -896,18 +841,22 @@ function draw() {
 
     ctx.save();
 
-    /*
-      Actual flag position.
+    const flagWidth =
+      30;
 
-      It sits INSIDE the chapter card,
-      close to the right border.
+    const flagHeight =
+      20;
+
+    /*
+      Flag stays inside the CHAPTER box.
+      Nothing else is moved.
     */
 
-    const flagWidth = 30;
-    const flagHeight = 20;
+    const flagX =
+      1315;
 
-    const flagX = 1315;
-    const flagY = 414;
+    const flagY =
+      414;
 
     ctx.drawImage(
       flagImage,
@@ -952,7 +901,7 @@ fields.forEach(id => {
 
 
 /* =========================================================
-   COUNTRY EVENT
+   COUNTRY
 ========================================================= */
 
 country.addEventListener(
