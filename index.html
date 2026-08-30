@@ -186,11 +186,13 @@
     </section>
 
     <section class="panel">
+
       <canvas
         id="canvas"
         width="1500"
         height="500">
       </canvas>
+
     </section>
 
   </div>
@@ -202,16 +204,38 @@
    CANVAS
 ========================================================= */
 
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
+const canvas =
+  document.getElementById('canvas');
 
-const img = new Image();
-img.src = 'assets/banner-base.png';
+const ctx =
+  canvas.getContext('2d');
+
+const img =
+  new Image();
+
+img.src =
+  'assets/banner-base.png';
 
 
 /* =========================================================
-   FIELDS
+   DEFAULTS
 ========================================================= */
+
+const defaults = {
+
+  name:
+    'YOUR NAME',
+
+  username:
+    '@YOUR_USERNAME',
+
+  location:
+    'YOUR CITY',
+
+  chapter:
+    'YOUR CHAPTER'
+
+};
 
 const fields = [
   'name',
@@ -219,13 +243,6 @@ const fields = [
   'location',
   'chapter'
 ];
-
-const defaults = {
-  name: 'YOUR NAME',
-  username: '@YOUR_USERNAME',
-  location: 'YOUR CITY',
-  chapter: 'YOUR CHAPTER'
-};
 
 
 /* =========================================================
@@ -239,216 +256,96 @@ const countries = [
 ["DZ","Algeria"],
 ["AD","Andorra"],
 ["AO","Angola"],
-["AG","Antigua and Barbuda"],
 ["AR","Argentina"],
 ["AM","Armenia"],
 ["AU","Australia"],
 ["AT","Austria"],
 ["AZ","Azerbaijan"],
 
-["BS","Bahamas"],
-["BH","Bahrain"],
-["BD","Bangladesh"],
-["BB","Barbados"],
-["BY","Belarus"],
 ["BE","Belgium"],
-["BZ","Belize"],
-["BJ","Benin"],
-["BT","Bhutan"],
-["BO","Bolivia"],
-["BA","Bosnia and Herzegovina"],
-["BW","Botswana"],
 ["BR","Brazil"],
-["BN","Brunei"],
 ["BG","Bulgaria"],
-["BF","Burkina Faso"],
-["BI","Burundi"],
-
-["CV","Cabo Verde"],
-["KH","Cambodia"],
-["CM","Cameroon"],
 ["CA","Canada"],
-["CF","Central African Republic"],
-["TD","Chad"],
 ["CL","Chile"],
 ["CN","China"],
 ["CO","Colombia"],
-["KM","Comoros"],
-["CG","Congo"],
-["CD","Congo, Democratic Republic"],
-["CR","Costa Rica"],
-["CI","Côte d'Ivoire"],
 ["HR","Croatia"],
-["CU","Cuba"],
 ["CY","Cyprus"],
 ["CZ","Czechia"],
 
 ["DK","Denmark"],
-["DJ","Djibouti"],
-["DM","Dominica"],
-["DO","Dominican Republic"],
-
-["EC","Ecuador"],
 ["EG","Egypt"],
-["SV","El Salvador"],
-["GQ","Equatorial Guinea"],
-["ER","Eritrea"],
 ["EE","Estonia"],
-["SZ","Eswatini"],
-["ET","Ethiopia"],
-
-["FJ","Fiji"],
 ["FI","Finland"],
 ["FR","France"],
-
-["GA","Gabon"],
-["GM","Gambia"],
 ["GE","Georgia"],
 ["DE","Germany"],
-["GH","Ghana"],
 ["GR","Greece"],
-["GD","Grenada"],
-["GT","Guatemala"],
-["GN","Guinea"],
-["GW","Guinea-Bissau"],
-["GY","Guyana"],
-
-["HT","Haiti"],
-["HN","Honduras"],
 ["HU","Hungary"],
 
 ["IS","Iceland"],
 ["IN","India"],
 ["ID","Indonesia"],
-["IR","Iran"],
-["IQ","Iraq"],
 ["IE","Ireland"],
 ["IL","Israel"],
 ["IT","Italy"],
-
-["JM","Jamaica"],
 ["JP","Japan"],
-["JO","Jordan"],
 
 ["KZ","Kazakhstan"],
 ["KE","Kenya"],
-["KI","Kiribati"],
-["KP","North Korea"],
 ["KR","South Korea"],
 ["KW","Kuwait"],
-["KG","Kyrgyzstan"],
 
-["LA","Laos"],
 ["LV","Latvia"],
 ["LB","Lebanon"],
-["LS","Lesotho"],
-["LR","Liberia"],
-["LY","Libya"],
-["LI","Liechtenstein"],
 ["LT","Lithuania"],
 ["LU","Luxembourg"],
 
-["MG","Madagascar"],
-["MW","Malawi"],
 ["MY","Malaysia"],
-["MV","Maldives"],
-["ML","Mali"],
 ["MT","Malta"],
-["MH","Marshall Islands"],
-["MR","Mauritania"],
-["MU","Mauritius"],
 ["MX","Mexico"],
-["FM","Micronesia"],
 ["MD","Moldova"],
 ["MC","Monaco"],
 ["MN","Mongolia"],
-["ME","Montenegro"],
 ["MA","Morocco"],
-["MZ","Mozambique"],
-["MM","Myanmar"],
 
-["NA","Namibia"],
-["NR","Nauru"],
-["NP","Nepal"],
 ["NL","Netherlands"],
 ["NZ","New Zealand"],
-["NI","Nicaragua"],
-["NE","Niger"],
-["NG","Nigeria"],
-["MK","North Macedonia"],
 ["NO","Norway"],
 
-["OM","Oman"],
-
 ["PK","Pakistan"],
-["PW","Palau"],
-["PA","Panama"],
-["PG","Papua New Guinea"],
-["PY","Paraguay"],
 ["PE","Peru"],
 ["PH","Philippines"],
 ["PL","Poland"],
 ["PT","Portugal"],
 
 ["QA","Qatar"],
-
 ["RO","Romania"],
 ["RU","Russia"],
-["RW","Rwanda"],
 
-["KN","Saint Kitts and Nevis"],
-["LC","Saint Lucia"],
-["VC","Saint Vincent and the Grenadines"],
-["WS","Samoa"],
-["SM","San Marino"],
-["ST","Sao Tome and Principe"],
 ["SA","Saudi Arabia"],
-["SN","Senegal"],
 ["RS","Serbia"],
-["SC","Seychelles"],
-["SL","Sierra Leone"],
 ["SG","Singapore"],
 ["SK","Slovakia"],
 ["SI","Slovenia"],
-["SB","Solomon Islands"],
-["SO","Somalia"],
 ["ZA","South Africa"],
-["SS","South Sudan"],
 ["ES","Spain"],
-["LK","Sri Lanka"],
-["SD","Sudan"],
-["SR","Suriname"],
 ["SE","Sweden"],
 ["CH","Switzerland"],
-["SY","Syria"],
 
-["TW","Taiwan"],
-["TJ","Tajikistan"],
-["TZ","Tanzania"],
 ["TH","Thailand"],
-["TL","Timor-Leste"],
-["TG","Togo"],
-["TO","Tonga"],
-["TT","Trinidad and Tobago"],
 ["TN","Tunisia"],
 ["TR","Türkiye"],
-["TM","Turkmenistan"],
-["TV","Tuvalu"],
 
-["UG","Uganda"],
 ["UA","Ukraine"],
 ["AE","United Arab Emirates"],
 ["GB","United Kingdom"],
 ["US","United States"],
+
 ["UY","Uruguay"],
 ["UZ","Uzbekistan"],
-
-["VU","Vanuatu"],
-["VA","Vatican City"],
 ["VE","Venezuela"],
 ["VN","Vietnam"],
-
-["YE","Yemen"],
 ["ZM","Zambia"],
 ["ZW","Zimbabwe"]
 
@@ -457,107 +354,44 @@ const countries = [
 const country =
   document.getElementById('country');
 
-countries.forEach(([code, name]) => {
+countries.forEach(
+  ([code, name]) => {
 
-  const option =
-    document.createElement('option');
+    const option =
+      document.createElement('option');
 
-  option.value =
-    code.toLowerCase();
+    option.value =
+      code.toLowerCase();
 
-  option.textContent =
-    name;
+    option.textContent =
+      name;
 
-  country.appendChild(option);
-
-});
-
-
-/* =========================================================
-   TEXT FIT
-========================================================= */
-
-function fitText(
-  text,
-  maxWidth,
-  font,
-  minPx = 11
-) {
-
-  ctx.font = font;
-
-  if (
-    ctx.measureText(text).width <= maxWidth
-  ) {
-    return {
-      text,
-      font
-    };
-  }
-
-  let px =
-    parseInt(
-      font.match(/(\d+)px/)?.[1] || 18,
-      10
-    );
-
-  while (px > minPx) {
-
-    px--;
-
-    const newFont =
-      `700 ${px}px Inter, "Segoe UI", sans-serif`;
-
-    ctx.font = newFont;
-
-    if (
-      ctx.measureText(text).width <= maxWidth
-    ) {
-      return {
-        text,
-        font: newFont
-      };
-    }
-  }
-
-  let shortened =
-    text;
-
-  ctx.font =
-    `700 ${minPx}px Inter, "Segoe UI", sans-serif`;
-
-  while (
-    shortened.length > 3 &&
-    ctx.measureText(shortened + '…').width > maxWidth
-  ) {
-
-    shortened =
-      shortened.slice(0, -1);
+    country.appendChild(option);
 
   }
-
-  return {
-    text: shortened + '…',
-    font:
-      `700 ${minPx}px Inter, "Segoe UI", sans-serif`
-  };
-
-}
+);
 
 
 /* =========================================================
    FLAG
 ========================================================= */
 
-let flagImage = null;
-let flagImageCode = '';
+let flagImage =
+  null;
+
+let flagImageCode =
+  '';
+
 
 function loadFlag(code) {
 
   if (!code) {
 
-    flagImage = null;
-    flagImageCode = '';
+    flagImage =
+      null;
+
+    flagImageCode =
+      '';
 
     draw();
 
@@ -584,8 +418,11 @@ function loadFlag(code) {
 
   image.onerror = () => {
 
-    flagImage = null;
-    flagImageCode = '';
+    flagImage =
+      null;
+
+    flagImageCode =
+      '';
 
     draw();
 
@@ -598,17 +435,87 @@ function loadFlag(code) {
 
 
 /* =========================================================
-   DRAW VALUE
+   TEXT FIT
 ========================================================= */
 
-function drawCardValue(
+function fitText(
+  text,
+  maxWidth,
+  startSize = 18,
+  minSize = 11
+) {
+
+  let size =
+    startSize;
+
+  while (size > minSize) {
+
+    ctx.font =
+      `700 ${size}px Inter, "Segoe UI", sans-serif`;
+
+    if (
+      ctx.measureText(text).width <= maxWidth
+    ) {
+
+      return {
+        text,
+        size
+      };
+
+    }
+
+    size--;
+
+  }
+
+  let result =
+    text;
+
+  ctx.font =
+    `700 ${minSize}px Inter, "Segoe UI", sans-serif`;
+
+  while (
+    result.length > 3 &&
+    ctx.measureText(result + '…').width > maxWidth
+  ) {
+
+    result =
+      result.slice(0, -1);
+
+  }
+
+  return {
+    text: result + '…',
+    size: minSize
+  };
+
+}
+
+
+/* =========================================================
+   DRAW TEXT
+========================================================= */
+
+function drawText(
   text,
   x,
   y,
   maxWidth
 ) {
 
+  const fitted =
+    fitText(
+      text,
+      maxWidth
+    );
+
   ctx.save();
+
+  ctx.font =
+    `700 ${fitted.size}px Inter, "Segoe UI", sans-serif`;
+
+  ctx.fillStyle =
+    '#14264d';
 
   ctx.textAlign =
     'left';
@@ -616,22 +523,8 @@ function drawCardValue(
   ctx.textBaseline =
     'middle';
 
-  ctx.fillStyle =
-    '#14264d';
-
-  const result =
-    fitText(
-      text,
-      maxWidth,
-      '700 18px Inter, "Segoe UI", sans-serif',
-      11
-    );
-
-  ctx.font =
-    result.font;
-
   ctx.fillText(
-    result.text,
+    fitted.text,
     x,
     y
   );
@@ -642,56 +535,55 @@ function drawCardValue(
 
 
 /* =========================================================
-   CLEAN ONLY THE RIGHT SIDE OF USERNAME / CHAPTER
+   RESTORE USERNAME / CHAPTER AREA
 ========================================================= */
 
 /*
-  This is the important part.
+   IMPORTANT
 
-  The original artwork already contains:
+   We DO NOT copy a strip from somewhere else.
 
-      YOUR_USERNAME
-      YOUR CHAPTER
+   The previous versions did this and created the
+   blue rectangles visible behind USERNAME and CHAPTER.
 
-  We only remove those original words.
+   Instead we restore only the text portion with the
+   actual card background color.
 
-  The icon area is NEVER touched.
-
-  We take a clean horizontal strip from BELOW the
-  original text, inside the same card, and stretch it
-  vertically over the text.
-
-  Because the strip comes from the same X coordinates,
-  the original banner background remains intact.
+   The icon area is completely outside these rectangles.
 */
 
-function cleanRightValueArea(
+
+function restoreTextBackground(
   x,
   y,
   width,
   height
 ) {
 
-  const cleanSourceY =
-    y + height + 5;
-
   /*
-    Use the same horizontal coordinates.
-    Only the text area to the right of the icon
-    is affected.
+    The card background is intentionally very close
+    to the banner's white/light background.
+
+    We use a translucent white instead of opaque blue
+    or a copied image strip.
   */
 
-  ctx.drawImage(
-    canvas,
-    x,
-    cleanSourceY,
-    width,
-    3,
+  ctx.save();
+
+  ctx.globalCompositeOperation =
+    'source-over';
+
+  ctx.fillStyle =
+    'rgba(255,255,255,0.72)';
+
+  ctx.fillRect(
     x,
     y,
     width,
     height
   );
+
+  ctx.restore();
 
 }
 
@@ -703,7 +595,7 @@ function cleanRightValueArea(
 function draw() {
 
   /*
-    Always start from the untouched original artwork.
+    ALWAYS restart from the original artwork.
   */
 
   ctx.clearRect(
@@ -722,128 +614,139 @@ function draw() {
   );
 
 
-  const values = {
-
-    name:
-      document
-        .getElementById('name')
-        .value
-        .trim() ||
-      defaults.name,
-
-    username:
-      document
-        .getElementById('username')
-        .value
-        .trim() ||
-      defaults.username,
-
-    location:
-      document
-        .getElementById('location')
-        .value
-        .trim() ||
-      defaults.location,
-
-    chapter:
-      document
-        .getElementById('chapter')
-        .value
-        .trim() ||
-      defaults.chapter
-
-  };
+  const name =
+    document
+      .getElementById('name')
+      .value
+      .trim() ||
+    defaults.name;
 
 
-  /* =====================================================
-     USERNAME
+  const username =
+    document
+      .getElementById('username')
+      .value
+      .trim() ||
+    defaults.username;
 
-     IMPORTANT:
-     Starts well to the right of the @ icon.
-  ===================================================== */
 
-  cleanRightValueArea(
-    1170,
-    341,
-    160,
-    45
+  const location =
+    document
+      .getElementById('location')
+      .value
+      .trim() ||
+    defaults.location;
+
+
+  const chapter =
+    document
+      .getElementById('chapter')
+      .value
+      .trim() ||
+    defaults.chapter;
+
+
+  /*
+    =======================================================
+    USERNAME
+
+    ONLY the text background is restored.
+
+    Icon starts around x=950.
+    Text starts around x=985.
+
+    Therefore the restore begins AFTER the icon.
+    =======================================================
+  */
+
+  restoreTextBackground(
+    980,
+    344,
+    120,
+    27
   );
 
 
-  /* =====================================================
-     CHAPTER
+  /*
+    =======================================================
+    CHAPTER
+    =======================================================
+  */
 
-     IMPORTANT:
-     Starts well to the right of the chapter icon.
-  ===================================================== */
-
-  cleanRightValueArea(
-    1170,
-    408,
-    160,
-    45
+  restoreTextBackground(
+    980,
+    411,
+    120,
+    27
   );
 
 
-  /* =====================================================
-     NAME
+  /*
+    =======================================================
+    NAME
+    UNCHANGED
+    =======================================================
+  */
 
-     UNCHANGED
-  ===================================================== */
-
-  drawCardValue(
-    values.name,
+  drawText(
+    name,
     970,
     357,
     140
   );
 
 
-  /* =====================================================
-     USERNAME
+  /*
+    =======================================================
+    USERNAME
+    UNCHANGED
+    =======================================================
+  */
 
-     UNCHANGED POSITION
-  ===================================================== */
-
-  drawCardValue(
-    values.username,
+  drawText(
+    username,
     1190,
     357,
     137
   );
 
 
-  /* =====================================================
-     LOCATION
+  /*
+    =======================================================
+    LOCATION
+    UNCHANGED
+    =======================================================
+  */
 
-     UNCHANGED
-  ===================================================== */
-
-  drawCardValue(
-    values.location,
+  drawText(
+    location,
     970,
     424,
     140
   );
 
 
-  /* =====================================================
-     CHAPTER
+  /*
+    =======================================================
+    CHAPTER
+    UNCHANGED
+    =======================================================
+  */
 
-     UNCHANGED POSITION
-  ===================================================== */
-
-  drawCardValue(
-    values.chapter,
+  drawText(
+    chapter,
     1190,
     424,
     105
   );
 
 
-  /* =====================================================
-     FLAG
-  ===================================================== */
+  /*
+    =======================================================
+    FLAG
+    UNCHANGED
+    =======================================================
+  */
 
   if (
     flagImage &&
@@ -871,31 +774,34 @@ function draw() {
    IMAGE LOAD
 ========================================================= */
 
-img.onload = () => {
+img.onload =
+  () => {
 
-  draw();
+    draw();
 
-};
+  };
 
 
 /* =========================================================
-   INPUT
+   LIVE INPUT
 ========================================================= */
 
-fields.forEach(id => {
+fields.forEach(
+  id => {
 
-  document
-    .getElementById(id)
-    .addEventListener(
-      'input',
-      draw
-    );
+    document
+      .getElementById(id)
+      .addEventListener(
+        'input',
+        draw
+      );
 
-});
+  }
+);
 
 
 /* =========================================================
-   COUNTRY
+   FLAG CHANGE
 ========================================================= */
 
 country.addEventListener(
@@ -922,30 +828,30 @@ document
 
       try {
 
-        const a =
+        const link =
           document.createElement('a');
 
-        a.download =
+        link.download =
           'arc-community-construction-banner-1500x500.png';
 
-        a.href =
+        link.href =
           canvas.toDataURL(
             'image/png'
           );
 
-        a.click();
+        link.click();
 
         document.getElementById(
           'status'
         ).textContent =
           'PNG downloaded.';
 
-      } catch (err) {
+      } catch (error) {
 
         document.getElementById(
           'status'
         ).textContent =
-          'Download failed. Please use the latest Chrome, Edge, or Firefox.';
+          'Download failed.';
 
       }
 
@@ -963,14 +869,16 @@ document
     'click',
     () => {
 
-      fields.forEach(id => {
+      fields.forEach(
+        id => {
 
-        document
-          .getElementById(id)
-          .value =
-          defaults[id];
+          document
+            .getElementById(id)
+            .value =
+            defaults[id];
 
-      });
+        }
+      );
 
       country.value =
         '';
