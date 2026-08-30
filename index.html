@@ -206,7 +206,6 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 
 const img = new Image();
-
 img.src = 'assets/banner-base.png';
 
 
@@ -458,7 +457,6 @@ const countries = [
 const country =
   document.getElementById('country');
 
-
 countries.forEach(([code, name]) => {
 
   const option =
@@ -476,7 +474,7 @@ countries.forEach(([code, name]) => {
 
 
 /* =========================================================
-   TEXT FITTING
+   TEXT FIT
 ========================================================= */
 
 function fitText(
@@ -503,36 +501,30 @@ function fitText(
       10
     );
 
-  const weight =
-    font.split(' ')[0];
-
   while (px > minPx) {
 
     px--;
 
     const newFont =
-      `${weight} ${px}px Inter, "Segoe UI", sans-serif`;
+      `700 ${px}px Inter, "Segoe UI", sans-serif`;
 
     ctx.font = newFont;
 
     if (
       ctx.measureText(text).width <= maxWidth
     ) {
-
       return {
         text,
         font: newFont
       };
-
     }
-
   }
 
   let shortened =
     text;
 
   ctx.font =
-    `${weight} ${minPx}px Inter, "Segoe UI", sans-serif`;
+    `700 ${minPx}px Inter, "Segoe UI", sans-serif`;
 
   while (
     shortened.length > 3 &&
@@ -547,14 +539,14 @@ function fitText(
   return {
     text: shortened + '…',
     font:
-      `${weight} ${minPx}px Inter, "Segoe UI", sans-serif`
+      `700 ${minPx}px Inter, "Segoe UI", sans-serif`
   };
 
 }
 
 
 /* =========================================================
-   FLAG IMAGE
+   FLAG
 ========================================================= */
 
 let flagImage = null;
@@ -592,11 +584,8 @@ function loadFlag(code) {
 
   image.onerror = () => {
 
-    flagImage =
-      null;
-
-    flagImageCode =
-      '';
+    flagImage = null;
+    flagImageCode = '';
 
     draw();
 
@@ -609,7 +598,7 @@ function loadFlag(code) {
 
 
 /* =========================================================
-   TEXT DRAW
+   DRAW VALUE
 ========================================================= */
 
 function drawCardValue(
@@ -621,11 +610,11 @@ function drawCardValue(
 
   ctx.save();
 
-  ctx.textBaseline =
-    'middle';
-
   ctx.textAlign =
     'left';
+
+  ctx.textBaseline =
+    'middle';
 
   ctx.fillStyle =
     '#14264d';
@@ -653,40 +642,53 @@ function drawCardValue(
 
 
 /* =========================================================
-   CLEAN ONLY USERNAME / CHAPTER BACKGROUND
+   CLEAN ONLY THE RIGHT SIDE OF USERNAME / CHAPTER
 ========================================================= */
 
 /*
-  IMPORTANT:
+  This is the important part.
 
-  Only USERNAME and CHAPTER are cleaned here.
+  The original artwork already contains:
 
-  The source pixels come from the far-right side
-  of the SAME card where there is no text.
+      YOUR_USERNAME
+      YOUR CHAPTER
 
-  This prevents the previous problem where the
-  old text/background was copied back into the area.
+  We only remove those original words.
+
+  The icon area is NEVER touched.
+
+  We take a clean horizontal strip from BELOW the
+  original text, inside the same card, and stretch it
+  vertically over the text.
+
+  Because the strip comes from the same X coordinates,
+  the original banner background remains intact.
 */
 
-function cleanValueArea(
-  sourceX,
-  sourceY,
-  targetX,
-  targetY,
+function cleanRightValueArea(
+  x,
+  y,
   width,
   height
 ) {
 
+  const cleanSourceY =
+    y + height + 5;
+
+  /*
+    Use the same horizontal coordinates.
+    Only the text area to the right of the icon
+    is affected.
+  */
+
   ctx.drawImage(
     canvas,
-
-    sourceX,
-    sourceY,
-    5,
-    height,
-
-    targetX,
-    targetY,
+    x,
+    cleanSourceY,
+    width,
+    3,
+    x,
+    y,
     width,
     height
   );
@@ -695,14 +697,13 @@ function cleanValueArea(
 
 
 /* =========================================================
-   MAIN DRAW
+   DRAW
 ========================================================= */
 
 function draw() {
 
   /*
-    Start from the original banner every time.
-    Nothing accumulates between redraws.
+    Always start from the untouched original artwork.
   */
 
   ctx.clearRect(
@@ -755,35 +756,39 @@ function draw() {
 
 
   /* =====================================================
-     USERNAME ONLY
+     USERNAME
+
+     IMPORTANT:
+     Starts well to the right of the @ icon.
   ===================================================== */
 
-  cleanValueArea(
-    1340,
+  cleanRightValueArea(
+    1170,
     341,
-    1172,
-    341,
-    155,
+    160,
     45
   );
 
 
   /* =====================================================
-     CHAPTER ONLY
+     CHAPTER
+
+     IMPORTANT:
+     Starts well to the right of the chapter icon.
   ===================================================== */
 
-  cleanValueArea(
-    1340,
+  cleanRightValueArea(
+    1170,
     408,
-    1172,
-    408,
-    155,
+    160,
     45
   );
 
 
   /* =====================================================
      NAME
+
+     UNCHANGED
   ===================================================== */
 
   drawCardValue(
@@ -796,6 +801,8 @@ function draw() {
 
   /* =====================================================
      USERNAME
+
+     UNCHANGED POSITION
   ===================================================== */
 
   drawCardValue(
@@ -808,6 +815,8 @@ function draw() {
 
   /* =====================================================
      LOCATION
+
+     UNCHANGED
   ===================================================== */
 
   drawCardValue(
@@ -820,6 +829,8 @@ function draw() {
 
   /* =====================================================
      CHAPTER
+
+     UNCHANGED POSITION
   ===================================================== */
 
   drawCardValue(
@@ -841,29 +852,12 @@ function draw() {
 
     ctx.save();
 
-    const flagWidth =
-      30;
-
-    const flagHeight =
-      20;
-
-    /*
-      Flag stays inside the CHAPTER box.
-      Nothing else is moved.
-    */
-
-    const flagX =
-      1315;
-
-    const flagY =
-      414;
-
     ctx.drawImage(
       flagImage,
-      flagX,
-      flagY,
-      flagWidth,
-      flagHeight
+      1315,
+      414,
+      30,
+      20
     );
 
     ctx.restore();
@@ -885,7 +879,7 @@ img.onload = () => {
 
 
 /* =========================================================
-   INPUT EVENTS
+   INPUT
 ========================================================= */
 
 fields.forEach(id => {
@@ -946,9 +940,7 @@ document
         ).textContent =
           'PNG downloaded.';
 
-      }
-
-      catch (err) {
+      } catch (err) {
 
         document.getElementById(
           'status'
