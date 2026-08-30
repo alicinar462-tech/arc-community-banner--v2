@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arc Community Construction Banner</title>
+<style>
+  :root {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body { margin:0; background:#f5f7fb; color:#14264d; }
+  .wrap { max-width:1180px; margin:32px auto; padding:0 20px 40px; }
+  h1 { margin:0 0 6px; font-size:28px; }
+  p { margin:0 0 22px; color:#5d6880; }
+  .grid { display:grid; grid-template-columns:320px 1fr; gap:24px; align-items:start; }
+  .panel {
+    background:#fff; border:1px solid #dfe5ef; border-radius:16px;
+    padding:20px; box-shadow:0 8px 28px rgba(20,35,60,.06);
+  }
+  label { display:block; font-size:12px; font-weight:800; letter-spacing:.05em; margin:14px 0 6px; }
+  input, select {
+    width:100%; box-sizing:border-box; padding:11px 12px;
+    border:1px solid #cbd4e2; border-radius:9px; font-size:14px;
+    background:#fff; color:#172a52;
+  }
+  button {
+    width:100%; margin-top:18px; border:0; border-radius:9px;
+    padding:12px; font-weight:800; cursor:pointer;
+  }
+  #download { background:#172f68; color:#fff; }
+  #reset { background:#edf1f6; color:#24324d; }
+  canvas {
+    width:100%; height:auto; display:block; background:white;
+    border-radius:10px; border:1px solid #dfe4ec;
+  }
+  .hint { font-size:12px; line-height:1.5; margin-top:14px; color:#6a7486; }
+  .status { font-size:12px; margin-top:10px; min-height:16px; color:#68748b; }
+  @media(max-width:850px){ .grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Arc Community Construction Banner</h1>
+  <p>Customize the community fields, choose a country flag, then download your 1500 × 500 X/Twitter banner.</p>
+
+  <div class="grid">
+    <section class="panel">
+      <label for="name">NAME</label>
+      <input id="name" value="YOUR NAME" autocomplete="off">
+
+      <label for="username">USERNAME</label>
+      <input id="username" value="@YOUR_USERNAME" autocomplete="off">
+
+      <label for="location">LOCATION</label>
+      <input id="location" value="YOUR CITY" autocomplete="off">
+
+      <label for="chapter">CHAPTER</label>
+      <input id="chapter" value="YOUR CHAPTER" autocomplete="off">
+
+      <label for="country">FLAG</label>
+      <select id="country">
+        <option value="">Choose a flag</option>
+      </select>
+
+      <button id="download">DOWNLOAD 1500 × 500 PNG</button>
+      <button id="reset">RESET</button>
+      <div class="status" id="status"></div>
+      <div class="hint">
+        Your information is rendered on top of the fixed artwork. The original Arc artwork stays unchanged.
+      </div>
+    </section>
+
+    <section class="panel">
+      <canvas id="canvas" width="1500" height="500"></canvas>
+    </section>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const img = new Image();
+img.src = 'assets/banner-base.png';
+
+const fields = ['name','username','location','chapter'];
+
+const defaults = {
+  name:'YOUR NAME',
+  username:'@YOUR_USERNAME',
+  location:'YOUR CITY',
+  chapter:'YOUR CHAPTER'
+};
+
+/* ISO 3166-1 alpha-2 country list. */
+const countries = [
+["AF","Afghanistan"],["AL","Albania"],["DZ","Algeria"],["AD","Andorra"],["AO","Angola"],
+["AG","Antigua and Barbuda"],["AR","Argentina"],["AM","Armenia"],["AU","Australia"],["AT","Austria"],
+["AZ","Azerbaijan"],["BS","Bahamas"],["BH","Bahrain"],["BD","Bangladesh"],["BB","Barbados"],
+["BY","Belarus"],["BE","Belgium"],["BZ","Belize"],["BJ","Benin"],["BT","Bhutan"],
+["BO","Bolivia"],["BA","Bosnia and Herzegovina"],["BW","Botswana"],["BR","Brazil"],["BN","Brunei"],
+["BG","Bulgaria"],["BF","Burkina Faso"],["BI","Burundi"],["CV","Cabo Verde"],["KH","Cambodia"],
+["CM","Cameroon"],["CA","Canada"],["CF","Central African Republic"],["TD","Chad"],["CL","Chile"],
+["CN","China"],["CO","Colombia"],["KM","Comoros"],["CG","Congo"],["CD","Congo, Democratic Republic"],
+["CR","Costa Rica"],["CI","Côte d'Ivoire"],["HR","Croatia"],["CU","Cuba"],["CY","Cyprus"],
+["CZ","Czechia"],["DK","Denmark"],["DJ","Djibouti"],["DM","Dominica"],["DO","Dominican Republic"],
+["EC","Ecuador"],["EG","Egypt"],["SV","El Salvador"],["GQ","Equatorial Guinea"],["ER","Eritrea"],
+["EE","Estonia"],["SZ","Eswatini"],["ET","Ethiopia"],["FJ","Fiji"],["FI","Finland"],
+["FR","France"],["GA","Gabon"],["GM","Gambia"],["GE","Georgia"],["DE","Germany"],
+["GH","Ghana"],["GR","Greece"],["GD","Grenada"],["GT","Guatemala"],["GN","Guinea"],
+["GW","Guinea-Bissau"],["GY","Guyana"],["HT","Haiti"],["HN","Honduras"],["HU","Hungary"],
+["IS","Iceland"],["IN","India"],["ID","Indonesia"],["IR","Iran"],["IQ","Iraq"],
+["IE","Ireland"],["IL","Israel"],["IT","Italy"],["JM","Jamaica"],["JP","Japan"],
+["JO","Jordan"],["KZ","Kazakhstan"],["KE","Kenya"],["KI","Kiribati"],["KP","North Korea"],
+["KR","South Korea"],["KW","Kuwait"],["KG","Kyrgyzstan"],["LA","Laos"],["LV","Latvia"],
+["LB","Lebanon"],["LS","Lesotho"],["LR","Liberia"],["LY","Libya"],["LI","Liechtenstein"],
+["LT","Lithuania"],["LU","Luxembourg"],["MG","Madagascar"],["MW","Malawi"],["MY","Malaysia"],
+["MV","Maldives"],["ML","Mali"],["MT","Malta"],["MH","Marshall Islands"],["MR","Mauritania"],
+["MU","Mauritius"],["MX","Mexico"],["FM","Micronesia"],["MD","Moldova"],["MC","Monaco"],
+["MN","Mongolia"],["ME","Montenegro"],["MA","Morocco"],["MZ","Mozambique"],["MM","Myanmar"],
+["NA","Namibia"],["NR","Nauru"],["NP","Nepal"],["NL","Netherlands"],["NZ","New Zealand"],
+["NI","Nicaragua"],["NE","Niger"],["NG","Nigeria"],["MK","North Macedonia"],["NO","Norway"],
+["OM","Oman"],["PK","Pakistan"],["PW","Palau"],["PA","Panama"],["PG","Papua New Guinea"],
+["PY","Paraguay"],["PE","Peru"],["PH","Philippines"],["PL","Poland"],["PT","Portugal"],
+["QA","Qatar"],["RO","Romania"],["RU","Russia"],["RW","Rwanda"],["KN","Saint Kitts and Nevis"],
+["LC","Saint Lucia"],["VC","Saint Vincent and the Grenadines"],["WS","Samoa"],["SM","San Marino"],
+["ST","Sao Tome and Principe"],["SA","Saudi Arabia"],["SN","Senegal"],["RS","Serbia"],
+["SC","Seychelles"],["SL","Sierra Leone"],["SG","Singapore"],["SK","Slovakia"],["SI","Slovenia"],
+["SB","Solomon Islands"],["SO","Somalia"],["ZA","South Africa"],["SS","South Sudan"],["ES","Spain"],
+["LK","Sri Lanka"],["SD","Sudan"],["SR","Suriname"],["SE","Sweden"],["CH","Switzerland"],
+["SY","Syria"],["TW","Taiwan"],["TJ","Tajikistan"],["TZ","Tanzania"],["TH","Thailand"],
+["TL","Timor-Leste"],["TG","Togo"],["TO","Tonga"],["TT","Trinidad and Tobago"],["TN","Tunisia"],
+["TR","Türkiye"],["TM","Turkmenistan"],["TV","Tuvalu"],["UG","Uganda"],["UA","Ukraine"],
+["AE","United Arab Emirates"],["GB","United Kingdom"],["US","United States"],["UY","Uruguay"],
+["UZ","Uzbekistan"],["VU","Vanuatu"],["VA","Vatican City"],["VE","Venezuela"],["VN","Vietnam"],
+["YE","Yemen"],["ZM","Zambia"],["ZW","Zimbabwe"]
+];
+
+const country = document.getElementById('country');
+countries.forEach(([code, name]) => {
+  const option = document.createElement('option');
+  option.value = code.toLowerCase();
+  option.textContent = name;
+  country.appendChild(option);
+});
+
+function fitText(text, maxWidth, font, minPx=11) {
+  ctx.font = font;
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let px = parseInt(font.match(/(\d+)px/)?.[1] || 18, 10);
+  const weight = font.split(' ')[0];
+  while (px > minPx) {
+    px--;
+    ctx.font = `${weight} ${px}px Inter, "Segoe UI", sans-serif`;
+    if (ctx.measureText(text).width <= maxWidth) return text;
+  }
+  let s = text;
+  while (s.length > 3 && ctx.measureText(s + '…').width > maxWidth) s = s.slice(0, -1);
+  return s + '…';
+}
+
+function flagEmoji(code) {
+  if (!code || code.length !== 2) return '';
+  return code.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0)));
+}
+
+function drawCardValue(text, x, y, maxWidth) {
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#14264d';
+  const font = fitText(text, maxWidth, '700 18px Inter, "Segoe UI", sans-serif', 11);
+  ctx.font = font;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, 1500, 500);
+  ctx.drawImage(img, 0, 0, 1500, 500);
+
+  /*
+    The four value zones match the 1500×500 artwork:
+      Name     → top-left card
+      Username → top-right card
+      Location → bottom-left card
+      Chapter  → bottom-right card
+  */
+  const values = {
+    name: document.getElementById('name').value.trim() || defaults.name,
+    username: document.getElementById('username').value.trim() || defaults.username,
+    location: document.getElementById('location').value.trim() || defaults.location,
+    chapter: document.getElementById('chapter').value.trim() || defaults.chapter
+  };
+
+  // Cover only the existing value/subtitle areas, never the icons or labels.
+  ctx.fillStyle = '#f8fbff';
+  ctx.fillRect(965, 341, 150, 45);
+  ctx.fillRect(1172, 341, 155, 45);
+  ctx.fillRect(965, 408, 150, 45);
+  ctx.fillRect(1172, 408, 155, 45);
+
+  drawCardValue(values.name, 975, 357, 138);
+  drawCardValue(values.username, 1182, 357, 143);
+  drawCardValue(values.location, 975, 424, 138);
+  drawCardValue(values.chapter, 1182, 424, 143);
+
+  const selectedFlag = country.value;
+  if (selectedFlag) {
+    ctx.font = '22px "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(flagEmoji(selectedFlag), 1328, 424);
+  }
+}
+
+img.onload = draw;
+fields.forEach(id => document.getElementById(id).addEventListener('input', draw));
+country.addEventListener('change', draw);
+
+document.getElementById('download').addEventListener('click', () => {
+  try {
+    const a = document.createElement('a');
+    a.download = 'arc-community-construction-banner-1500x500.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    document.getElementById('status').textContent = 'PNG downloaded.';
+  } catch (err) {
+    document.getElementById('status').textContent = 'Download failed. Please use the latest Chrome, Edge, or Firefox.';
+  }
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+  fields.forEach(id => document.getElementById(id).value = defaults[id]);
+  country.value = '';
+  document.getElementById('status').textContent = '';
+  draw();
+});
+</script>
+</body>
+</html>
