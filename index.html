@@ -198,11 +198,20 @@
 
 <script>
 
+/* =========================================================
+   CANVAS
+========================================================= */
+
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 
 const img = new Image();
 img.src = 'assets/banner-base.png';
+
+
+/* =========================================================
+   FIELDS
+========================================================= */
 
 const fields = [
   'name',
@@ -220,7 +229,7 @@ const defaults = {
 
 
 /* =========================================================
-   COUNTRY LIST
+   COUNTRIES
 ========================================================= */
 
 const countries = [
@@ -446,14 +455,20 @@ const countries = [
 ];
 
 
-const country = document.getElementById('country');
+const country =
+  document.getElementById('country');
+
 
 countries.forEach(([code, name]) => {
 
-  const option = document.createElement('option');
+  const option =
+    document.createElement('option');
 
-  option.value = code.toLowerCase();
-  option.textContent = name;
+  option.value =
+    code.toLowerCase();
+
+  option.textContent =
+    name;
 
   country.appendChild(option);
 
@@ -461,14 +476,21 @@ countries.forEach(([code, name]) => {
 
 
 /* =========================================================
-   TEXT FIT
+   TEXT FITTING
 ========================================================= */
 
-function fitText(text, maxWidth, font, minPx = 11) {
+function fitText(
+  text,
+  maxWidth,
+  font,
+  minPx = 11
+) {
 
   ctx.font = font;
 
-  if (ctx.measureText(text).width <= maxWidth) {
+  if (
+    ctx.measureText(text).width <= maxWidth
+  ) {
     return {
       text,
       font
@@ -493,7 +515,9 @@ function fitText(text, maxWidth, font, minPx = 11) {
 
     ctx.font = newFont;
 
-    if (ctx.measureText(text).width <= maxWidth) {
+    if (
+      ctx.measureText(text).width <= maxWidth
+    ) {
 
       return {
         text,
@@ -501,52 +525,101 @@ function fitText(text, maxWidth, font, minPx = 11) {
       };
 
     }
+
   }
 
-  let s = text;
+  let shortened =
+    text;
 
   ctx.font =
     `${weight} ${minPx}px Inter, "Segoe UI", sans-serif`;
 
   while (
-    s.length > 3 &&
-    ctx.measureText(s + '…').width > maxWidth
+    shortened.length > 3 &&
+    ctx.measureText(shortened + '…').width > maxWidth
   ) {
-    s = s.slice(0, -1);
+
+    shortened =
+      shortened.slice(0, -1);
+
   }
 
   return {
-    text: s + '…',
+    text: shortened + '…',
     font:
       `${weight} ${minPx}px Inter, "Segoe UI", sans-serif`
   };
+
 }
 
 
 /* =========================================================
-   FLAG
+   FLAG IMAGE
 ========================================================= */
 
-function flagEmoji(code) {
+/*
+  We do NOT use Unicode emoji here.
 
-  if (!code || code.length !== 2) {
-    return '';
+  Unicode flags can appear as blue/black blocks depending
+  on the operating system and browser.
+
+  Instead, the selected country's actual flag image is
+  loaded from FlagCDN.
+*/
+
+let flagImage = null;
+let flagImageCode = '';
+
+function loadFlag(code) {
+
+  if (!code) {
+
+    flagImage = null;
+    flagImageCode = '';
+
+    draw();
+
+    return;
   }
 
-  return code
-    .toUpperCase()
-    .replace(
-      /./g,
-      c =>
-        String.fromCodePoint(
-          127397 + c.charCodeAt(0)
-        )
-    );
+  const image =
+    new Image();
+
+  image.crossOrigin =
+    'anonymous';
+
+  image.onload = () => {
+
+    flagImage =
+      image;
+
+    flagImageCode =
+      code;
+
+    draw();
+
+  };
+
+  image.onerror = () => {
+
+    flagImage =
+      null;
+
+    flagImageCode =
+      '';
+
+    draw();
+
+  };
+
+  image.src =
+    `https://flagcdn.com/w40/${code}.png`;
+
 }
 
 
 /* =========================================================
-   DRAW TEXT
+   TEXT DRAW
 ========================================================= */
 
 function drawCardValue(
@@ -558,9 +631,14 @@ function drawCardValue(
 
   ctx.save();
 
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#14264d';
+  ctx.textBaseline =
+    'middle';
+
+  ctx.textAlign =
+    'left';
+
+  ctx.fillStyle =
+    '#14264d';
 
   const result =
     fitText(
@@ -570,7 +648,8 @@ function drawCardValue(
       11
     );
 
-  ctx.font = result.font;
+  ctx.font =
+    result.font;
 
   ctx.fillText(
     result.text,
@@ -579,44 +658,47 @@ function drawCardValue(
   );
 
   ctx.restore();
+
 }
 
 
 /* =========================================================
-   BACKGROUND CLEANUP
+   RESTORE ONLY THE TEXT AREAS
 ========================================================= */
 
-function restoreCardArea(
-  x,
-  y,
+/*
+  IMPORTANT:
+
+  We never paint a flat white rectangle.
+
+  We copy a clean background strip from inside the SAME
+  card and stretch it over the old placeholder text.
+
+  This preserves the card's original background and
+  prevents the white blocks that appeared before.
+*/
+
+function restoreTextArea(
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
   width,
   height
 ) {
 
-  /*
-    Instead of painting a flat white rectangle over
-    the artwork, copy a nearby clean portion of the
-    banner background.
-
-    This keeps the original banner tone/gradient and
-    prevents visible white blocks behind the text.
-  */
-
-  const patchX = x - 75;
-
-  const patch =
-    ctx.getImageData(
-      patchX,
-      y,
-      width,
-      height
-    );
-
-  ctx.putImageData(
-    patch,
-    x,
-    y
+  ctx.drawImage(
+    canvas,
+    sourceX,
+    sourceY,
+    30,
+    height,
+    targetX,
+    targetY,
+    width,
+    height
   );
+
 }
 
 
@@ -625,6 +707,10 @@ function restoreCardArea(
 ========================================================= */
 
 function draw() {
+
+  /*
+    Always begin with the untouched original banner.
+  */
 
   ctx.clearRect(
     0,
@@ -645,53 +731,52 @@ function draw() {
   const values = {
 
     name:
-      document.getElementById('name')
+      document
+        .getElementById('name')
         .value
-        .trim() || defaults.name,
+        .trim() ||
+      defaults.name,
 
     username:
-      document.getElementById('username')
+      document
+        .getElementById('username')
         .value
-        .trim() || defaults.username,
+        .trim() ||
+      defaults.username,
 
     location:
-      document.getElementById('location')
+      document
+        .getElementById('location')
         .value
-        .trim() || defaults.location,
+        .trim() ||
+      defaults.location,
 
     chapter:
-      document.getElementById('chapter')
+      document
+        .getElementById('chapter')
         .value
-        .trim() || defaults.chapter
+        .trim() ||
+      defaults.chapter
 
   };
 
 
   /*
-    VALUE AREAS
+    =======================================================
+    REMOVE ORIGINAL VALUE TEXT
+    =======================================================
 
-    Name:
-      x = 965
+    We only cover the text portions.
 
-    Username:
-      moved slightly right
-
-    Location:
-      x = 965
-
-    Chapter:
-      moved slightly right
-
-    These positions are deliberately kept
-    inside the existing four cards.
+    Icons and labels remain completely untouched.
   */
 
 
-  /* -----------------------------------------------
-     NAME
-  ------------------------------------------------ */
+  /* NAME */
 
-  restoreCardArea(
+  restoreTextArea(
+    1090,
+    341,
     965,
     341,
     150,
@@ -699,11 +784,11 @@ function draw() {
   );
 
 
-  /* -----------------------------------------------
-     USERNAME
-  ------------------------------------------------ */
+  /* USERNAME */
 
-  restoreCardArea(
+  restoreTextArea(
+    1300,
+    341,
     1172,
     341,
     155,
@@ -711,11 +796,11 @@ function draw() {
   );
 
 
-  /* -----------------------------------------------
-     LOCATION
-  ------------------------------------------------ */
+  /* LOCATION */
 
-  restoreCardArea(
+  restoreTextArea(
+    1090,
+    408,
     965,
     408,
     150,
@@ -723,11 +808,11 @@ function draw() {
   );
 
 
-  /* -----------------------------------------------
-     CHAPTER
-  ------------------------------------------------ */
+  /* CHAPTER */
 
-  restoreCardArea(
+  restoreTextArea(
+    1300,
+    408,
     1172,
     408,
     155,
@@ -736,75 +821,100 @@ function draw() {
 
 
   /*
-    TEXT POSITIONS
+    =======================================================
+    USER VALUES
+    =======================================================
+  */
 
-    Username and chapter are moved slightly
-    to the right so they don't touch the icons.
+
+  /*
+    NAME
+
+    Kept close to the NAME label while remaining centered
+    vertically inside the card.
   */
 
   drawCardValue(
     values.name,
-    975,
+    970,
     357,
-    138
+    140
   );
 
+
+  /*
+    USERNAME
+
+    Moved slightly right so it does not touch the @ icon.
+  */
 
   drawCardValue(
     values.username,
     1190,
     357,
-    135
+    137
   );
 
+
+  /*
+    LOCATION
+  */
 
   drawCardValue(
     values.location,
-    975,
+    970,
     424,
-    138
+    140
   );
 
+
+  /*
+    CHAPTER
+
+    Moved slightly right.
+
+    Space is intentionally reserved on the right for
+    the selected country flag.
+  */
 
   drawCardValue(
     values.chapter,
     1190,
     424,
-    112
+    105
   );
 
 
-  /* =================================================
+  /* =====================================================
      FLAG
-  ================================================= */
+  ===================================================== */
 
-  const selectedFlag =
-    country.value;
-
-
-  /*
-    No country selected:
-      nothing is drawn.
-
-    Country selected:
-      flag appears inside the CHAPTER card,
-      near the right border.
-  */
-
-  if (selectedFlag) {
+  if (
+    flagImage &&
+    flagImageCode === country.value
+  ) {
 
     ctx.save();
 
-    ctx.font =
-      '22px "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    /*
+      Actual flag position.
 
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+      It sits INSIDE the chapter card,
+      close to the right border.
+    */
 
-    ctx.fillText(
-      flagEmoji(selectedFlag),
-      1328,
-      424
+    const flagWidth = 30;
+    const flagHeight = 20;
+
+    const flagX = 1315;
+    const flagY = 414;
+
+    ctx.drawImage(
+      flagImage,
+      flagX,
+      flagY,
+      flagWidth,
+      flagHeight
     );
 
     ctx.restore();
@@ -815,11 +925,19 @@ function draw() {
 
 
 /* =========================================================
-   EVENTS
+   IMAGE LOAD
 ========================================================= */
 
-img.onload = draw;
+img.onload = () => {
 
+  draw();
+
+};
+
+
+/* =========================================================
+   INPUT EVENTS
+========================================================= */
 
 fields.forEach(id => {
 
@@ -833,9 +951,19 @@ fields.forEach(id => {
 });
 
 
+/* =========================================================
+   COUNTRY EVENT
+========================================================= */
+
 country.addEventListener(
   'change',
-  draw
+  () => {
+
+    loadFlag(
+      country.value
+    );
+
+  }
 );
 
 
@@ -903,11 +1031,19 @@ document
 
       });
 
-      country.value = '';
+      country.value =
+        '';
+
+      flagImage =
+        null;
+
+      flagImageCode =
+        '';
 
       document.getElementById(
         'status'
-      ).textContent = '';
+      ).textContent =
+        '';
 
       draw();
 
